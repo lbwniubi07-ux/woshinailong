@@ -12,13 +12,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - name: Show installed SDK
-        run: sdkmanager --list_installed
-      - name: Ensure API 37
+      - name: Show SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-37" || sdkmanager --channel=3 --install "platforms;android-37" || true
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+      - name: Ensure SDK 37
+        run: |
+          SDKM=$(command -v sdkmanager || true)
+          if [ -z "$SDKM" ]; then SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1); fi
+          echo "using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" "build-tools;37.0.0" || "$SDKM" --channel=3 --install "platforms;android-37" || true
+          ls "$ANDROID_HOME/platforms" || true
       - name: Build debug APK
         run: |
           chmod +x gradlew
